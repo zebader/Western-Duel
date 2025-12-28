@@ -33,42 +33,6 @@ export const api = {
       },
     },
   },
-  lobbies: {
-    list: {
-      method: 'GET' as const,
-      path: '/api/lobbies',
-      responses: {
-        200: z.array(z.custom<typeof lobbies.$inferSelect>()),
-      },
-    },
-    create: {
-      method: 'POST' as const,
-      path: '/api/lobbies',
-      input: insertLobbySchema,
-      responses: {
-        201: z.custom<typeof lobbies.$inferSelect>(),
-        400: errorSchemas.validation,
-      },
-    },
-  },
-};
-
-export const ws = {
-  // Client sends these
-  send: {
-    joinLobby: z.object({ lobbyId: z.string(), playerName: z.string() }),
-    gameAction: z.object({ action: z.enum(['shoot', 'shield', 'reload']) }),
-  },
-  // Server broadcasts these
-  receive: {
-    lobbyUpdate: z.object({ lobby: z.custom<typeof lobbies.$inferSelect>() }),
-    gameState: z.object({ 
-      player1: z.any(), 
-      player2: z.any(), 
-      timer: z.number(),
-      roundResult: z.string().optional()
-    }),
-  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

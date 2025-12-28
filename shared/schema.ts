@@ -1,7 +1,6 @@
-import { pgTable, text, serial, integer, boolean, timestamp, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { sql } from "drizzle-orm";
 
 export const gameResults = pgTable("game_results", {
   id: serial("id").primaryKey(),
@@ -12,19 +11,7 @@ export const gameResults = pgTable("game_results", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const lobbies = pgTable("lobbies", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
-  hostId: text("host_id").notNull(),
-  playerId: text("player_id"),
-  status: text("status").notNull().default("waiting"), // "waiting", "playing", "finished"
-  createdAt: timestamp("created_at").defaultNow(),
-});
-
 export const insertGameResultSchema = createInsertSchema(gameResults).omit({ id: true, createdAt: true });
-export const insertLobbySchema = createInsertSchema(lobbies).omit({ id: true, createdAt: true });
 
 export type GameResult = typeof gameResults.$inferSelect;
 export type InsertGameResult = z.infer<typeof insertGameResultSchema>;
-export type Lobby = typeof lobbies.$inferSelect;
-export type InsertLobby = z.infer<typeof insertLobbySchema>;
